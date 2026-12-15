@@ -47,6 +47,21 @@ app.get("/api/wallet/status", (_req, res) => res.json({
   message: "Issuer ID and server identity must be verified before event ticket issuance."
 }));
 
+
+// Read-only check against the Google Wallet issuer endpoint. This does not create passes or tickets.
+app.post("/api/wallet/verify-issuer", async (_req, res) => {
+  if (!issuerId) return res.status(503).json({ verified: false, error: "GOOGLE_WALLET_ISSUER_ID is not configured." });
+  try {
+    const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/wallet_object.issuer"] });
+    const authClient = await auth.getClient();
+    const walletClient = google.walletobjects({ version: "v1", auth: authClient });
+    const response = await walletClient.issuer.get({ resourceId: issuerId });
+    return res.json({ verified: true, issuerId, issuerName: response.data.name ?? null, message: "Google Wallet issuer is reachable with this server identity. Publishing approval is a separate check." });
+  } catch {
+    return res.status(502).json({ verified: false, issuerId, error: "Google Wallet could not verify this issuer using the server identity. Check API enablement, service identity permissions, and issuer sharing." });
+  }
+});
+
 const ticketDraftSchema = z.object({
   eventSuffix: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/),
   ticketSuffix: z.string().regex(/^[A-Za-z0-9._-]{1,64}$/),
