@@ -16,6 +16,12 @@ Status: development source scaffold; not deployed and not connected to a live is
 - This identifier has been recorded from the user; issuer ownership, API authorisation, and publishing approval have not been independently verified.
 - The Merchant ID is a separate identifier and must not be substituted for the Issuer ID.
 
+## Read-only issuer verification
+- The owner-authenticated API now includes `POST /api/wallet/verify-issuer`.
+- When deployed with Application Default Credentials and the Wallet issuer scope, this route performs a read-only `issuer.get` request. It does not create a class, object, or save link.
+- The Google Cloud service identity must also be added to the issuer's user access in Google Pay & Wallet Console with the appropriate Developer access. Merely enabling the API in the Cloud project is not sufficient.
+- A successful issuer lookup confirms API reachability for that identity; it does not confirm public publishing approval.
+
 ## Required configuration before enabling issuance
 1. Verify in Google Pay & Wallet Console that the signed-in account controls this Issuer ID and that the issuer is eligible for the intended Wallet use.
 2. Confirm the Wallet Objects API is enabled in `google-tickets-dev`.
