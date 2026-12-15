@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Secure default: clients cannot read or write until reviewed,
+    // organization-scoped rules are deliberately introduced.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
